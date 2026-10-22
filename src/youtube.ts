@@ -1,4 +1,3 @@
-
 const API_BASE = 'https://www.googleapis.com/youtube/v3';
 
 function getApiKey(): string {
@@ -25,7 +24,7 @@ function parseIsoDuration(iso: string): number {
   const match = iso.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
   if (!match) return 0;
   const [, h, m, s] = match;
-  return (parseInt(h || '0', 10) * 3600) + (parseInt(m || '0', 10) * 60) + parseInt(s || '0', 10);
+  return parseInt(h || '0', 10) * 3600 + parseInt(m || '0', 10) * 60 + parseInt(s || '0', 10);
 }
 
 export interface ChannelVideo {
@@ -64,11 +63,13 @@ async function getVideosByIds(ids: string[]): Promise<ChannelVideo[]> {
       if (isShort) continue;
 
       const thumbs = item.snippet?.thumbnails ?? {};
-      const thumbnails = Object.values(thumbs).map((t: any) => ({
-        url: t.url,
-        width: t.width ?? 0,
-        height: t.height ?? 0,
-      })).sort((a: any, b: any) => b.width - a.width);
+      const thumbnails = Object.values(thumbs)
+        .map((t: any) => ({
+          url: t.url,
+          width: t.width ?? 0,
+          height: t.height ?? 0,
+        }))
+        .sort((a: any, b: any) => b.width - a.width);
 
       videos.push({
         id: item.id,
@@ -89,10 +90,7 @@ async function getVideosByIds(ids: string[]): Promise<ChannelVideo[]> {
  * Fetch recent videos from a YouTube playlist (or a channel's uploads playlist),
  * newest first, filtering out Shorts (duration <= 60s).
  */
-export async function getPlaylistVideos(
-  playlistId: string,
-  maxVideos: number = 10,
-): Promise<ChannelVideo[]> {
+export async function getPlaylistVideos(playlistId: string, maxVideos: number = 10): Promise<ChannelVideo[]> {
   const videoIds: string[] = [];
   let pageToken: string | undefined;
 
@@ -123,10 +121,7 @@ export async function getPlaylistVideos(
 /**
  * Fetch recent videos from a YouTube channel, filtering out Shorts.
  */
-export async function getChannelVideos(
-  channelId: string,
-  maxVideos: number = 10,
-): Promise<ChannelVideo[]> {
+export async function getChannelVideos(channelId: string, maxVideos: number = 10): Promise<ChannelVideo[]> {
   const uploadsPlaylistId = await getUploadsPlaylistId(channelId);
   return getPlaylistVideos(uploadsPlaylistId, maxVideos);
 }
@@ -195,8 +190,10 @@ export async function getVideoDetails(videoId: string): Promise<VideoDetails> {
   const data = await ytGet('videos', { part: 'snippet', id: videoId });
   const item = data.items?.[0];
   const thumbs = item?.snippet?.thumbnails ?? {};
-  const thumbnail = Object.values(thumbs).map((t: any) => t)
-    .sort((a: any, b: any) => b.width - a.width)[0]?.url || '';
+  const thumbnail =
+    Object.values(thumbs)
+      .map((t: any) => t)
+      .sort((a: any, b: any) => b.width - a.width)[0]?.url || '';
 
   return {
     videoId,

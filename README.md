@@ -25,7 +25,7 @@ HTML Feed ← LLM Summaries ← README Content ← GitHub API (Octokit)
 
 ## Prerequisites
 
-- [Bun](https://bun.sh/) runtime
+- [Bun](https://bun.sh/) 1.4.4 or newer
 - A **YouTube Data API v3 key** (free — [console.cloud.google.com](https://console.cloud.google.com/apis/credentials), enable "YouTube Data API v3" on the project)
 - A GitHub Personal Access Token (for the GitHub API — 5,000 requests/hour vs 60 unauthenticated)
 - An LLM API key and endpoint (any OpenAI-compatible provider)
@@ -45,24 +45,24 @@ cp .env.example .env
 
 All configuration is via environment variables (set in `.env` or exported). YouTube sources (channels/playlists) are configured in `src/sources.ts`, not env vars.
 
-| Variable | Required | Default | Description |
-|---|---|---|---|
-| `YOUTUBE_API_KEY` | **Yes** | — | YouTube Data API v3 key |
-| `GH_TOKEN` | Recommended | — | GitHub PAT for API auth (5K vs 60 req/hr); required to use the "Star" button |
-| `LLM_PROVIDER` | No | `openai` | Provider ID (any OpenAI-compatible API) |
-| `LLM_BASE_URL` | No | OpenAI's API | Base URL for the LLM API |
-| `LLM_API_KEY` | **Yes** | — | API key for the LLM provider |
-| `LLM_MODEL` | No | `gpt-4o-mini` | Model name to use |
-| `OUTPUT_DIR` | No | `./output` | Directory for the repo state, feed HTML, served over HTTP |
-| `STATE_FILE` | No | `./state/reviewed.json` | Path to the reviewed-videos state file |
-| `REPO_STATE_FILE` | No | `${OUTPUT_DIR}/repos.json` | Path to the per-repo state file |
-| `PORT` | No | `8080` | Port for the built-in HTTP server |
-| `CRON_SCHEDULE` | No | — | Cron expression for daemon mode, e.g. `0 */6 * * *` |
-| `DISCORD_WEBHOOK_URL` | No | — | Discord webhook to receive new-repo notifications |
-| `NTFY_TOPIC` | No | — | ntfy topic to receive new-repo notifications |
-| `NTFY_URL` | No | `https://ntfy.sh` | Base URL for ntfy (supports self-hosted instances) |
-| `NOTIFICATION_DEBOUNCE_MS` | No | `600000` | Wait time in milliseconds after the last newly discovered repo before sending one notification (10 minutes) |
-| `PUBLIC_FEED_URL` | No | `https://gha.home.cowger.us` | Public feed URL included in notifications |
+| Variable                   | Required    | Default                      | Description                                                                                                 |
+| -------------------------- | ----------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `YOUTUBE_API_KEY`          | **Yes**     | —                            | YouTube Data API v3 key                                                                                     |
+| `GH_TOKEN`                 | Recommended | —                            | GitHub PAT for API auth (5K vs 60 req/hr); required to use the "Star" button                                |
+| `LLM_PROVIDER`             | No          | `openai`                     | Provider ID (any OpenAI-compatible API)                                                                     |
+| `LLM_BASE_URL`             | No          | OpenAI's API                 | Base URL for the LLM API                                                                                    |
+| `LLM_API_KEY`              | **Yes**     | —                            | API key for the LLM provider                                                                                |
+| `LLM_MODEL`                | No          | `gpt-4o-mini`                | Model name to use                                                                                           |
+| `OUTPUT_DIR`               | No          | `./output`                   | Directory for the repo state, feed HTML, served over HTTP                                                   |
+| `STATE_FILE`               | No          | `./state/reviewed.json`      | Path to the reviewed-videos state file                                                                      |
+| `REPO_STATE_FILE`          | No          | `${OUTPUT_DIR}/repos.json`   | Path to the per-repo state file                                                                             |
+| `PORT`                     | No          | `8080`                       | Port for the built-in HTTP server                                                                           |
+| `CRON_SCHEDULE`            | No          | —                            | Cron expression for daemon mode, e.g. `0 */6 * * *`                                                         |
+| `DISCORD_WEBHOOK_URL`      | No          | —                            | Discord webhook to receive new-repo notifications                                                           |
+| `NTFY_TOPIC`               | No          | —                            | ntfy topic to receive new-repo notifications                                                                |
+| `NTFY_URL`                 | No          | `https://ntfy.sh`            | Base URL for ntfy (supports self-hosted instances)                                                          |
+| `NOTIFICATION_DEBOUNCE_MS` | No          | `600000`                     | Wait time in milliseconds after the last newly discovered repo before sending one notification (10 minutes) |
+| `PUBLIC_FEED_URL`          | No          | `https://gha.home.cowger.us` | Public feed URL included in notifications                                                                   |
 
 ## Usage
 
@@ -98,6 +98,7 @@ output/
 Everything lives on disk under `OUTPUT_DIR`/`STATE_FILE` — nothing is committed back to this repository. In Docker, mount volumes over those paths to persist data across restarts.
 
 The feed page features a dark GitHub-themed design with one row per repo, newest discovery first, each showing:
+
 - Source icon (📺 channel / 📋 playlist), repo name (linked), language badge, star count
 - Repo description / AI-generated summary
 - A link to the (most recent) mentioning video, plus a "+N more videos" count if the repo was mentioned more than once
@@ -105,6 +106,7 @@ The feed page features a dark GitHub-themed design with one row per repo, newest
 - A "✓ Mark viewed" button, a "☆ Star" button, and (if `GH_TOKEN` is set) a dropdown to add the repo to one of your GitHub Lists
 
 The index page is rendered dynamically on every request (not a static file), so these actions take effect immediately:
+
 - **Mark viewed** — `POST /api/viewed` sets `viewed: true` on the repo in `repos.json`; viewed repos are hidden from the default feed. Click "👁 Show all" in the header (`/?all=true`) to see them again.
 - **Star** — `POST /api/star` calls the GitHub API (via `GH_TOKEN`) to star the repo for the authenticated user and sets `starred: true` in `repos.json`. Both actions are one-directional from the UI — there's no "unview"/"unstar" control.
 - **Add to list** — pick one of your [GitHub Lists](https://github.com/stars) from the dropdown and click "+ Add to list"; `POST /api/lists` calls the GitHub API (via `GH_TOKEN`) to add the repo to that list without removing it from any list it's already in. GitHub Lists have no official public API, so this relies on the same undocumented GraphQL fields the github.com web UI itself uses — it could stop working if GitHub changes them. If `GH_TOKEN` is unset or the API call fails, the dropdown is simply omitted rather than erroring out.
@@ -133,12 +135,12 @@ src/
 
 ## Key Libraries
 
-| Library | Purpose |
-|---|---|
-| YouTube Data API v3 (plain `fetch`) | Official, stable YouTube API — no scraping, generous free quota |
-| [`@octokit/rest`](https://github.com/octokit/rest.js) | Official GitHub REST API client |
-| [`@earendil-works/pi-ai`](https://github.com/earendil-works/pi) | Unified LLM API for multiple providers |
-| Bun's built-in `Bun.serve()` | Self-contained static file server for reports |
+| Library                                                         | Purpose                                                         |
+| --------------------------------------------------------------- | --------------------------------------------------------------- |
+| YouTube Data API v3 (plain `fetch`)                             | Official, stable YouTube API — no scraping, generous free quota |
+| [`@octokit/rest`](https://github.com/octokit/rest.js)           | Official GitHub REST API client                                 |
+| [`@earendil-works/pi-ai`](https://github.com/earendil-works/pi) | Unified LLM API for multiple providers                          |
+| Bun's built-in `Bun.serve()`                                    | Self-contained static file server for reports                   |
 
 ## State File
 
@@ -177,7 +179,13 @@ State is saved **after each video** is processed, so progress is preserved even 
       "summary": "...",
       "firstDiscoveredAt": "2026-04-18T20:15:00.000Z",
       "mentions": [
-        { "videoId": "a-6VY0i9C3Q", "videoTitle": "...", "videoUrl": "...", "mentionedAt": "...", "source": { "label": "GithubAwesome", "type": "channel", "id": "UC..." } }
+        {
+          "videoId": "a-6VY0i9C3Q",
+          "videoTitle": "...",
+          "videoUrl": "...",
+          "mentionedAt": "...",
+          "source": { "label": "GithubAwesome", "type": "channel", "id": "UC..." }
+        }
       ],
       "viewed": false,
       "starred": false
@@ -223,12 +231,15 @@ Session sharing is disabled. Fork reviews never execute PR code or expose model 
 ## Testing
 
 ```bash
+bun run check           # type-check the project with Bun's built-in checker
+bun run format          # format the repository with Bun's built-in formatter
+bun run format:check    # verify formatting without writing
 bun test
 bun run test:coverage   # collect line and function coverage
 bun run test:parallel   # run test files in parallel workers
 ```
 
-Uses Bun's built-in test runner. Tests fall into two groups:
+Uses Bun's built-in test runner. Formatting uses `bun fmt` (configured in `bunfig.toml`) and type checking uses `bun check`; there is no Biome, Prettier, or `tsc` dependency. Tests fall into two groups:
 
 - **Unit tests** (`parser`, `state`, `repos`, `render`, `html`, `server`) — pure logic, no network, always run. `server.test.ts` deliberately doesn't exercise the real GitHub star/list-add APIs (it only asserts the 404/400/405 paths); starring and adding to a list are verified manually.
 - **Live API tests** (`youtube`, `github`, `llm`) — exercise the real YouTube Data API v3, GitHub API, and LLM provider. `github.test.ts` includes a read-only `getUserLists()` check but not `addRepoToList()`/`starRepo()` (real, persistent account mutations). These never run under plain `bun test`, even if `.env` has valid credentials. Opt in explicitly with:

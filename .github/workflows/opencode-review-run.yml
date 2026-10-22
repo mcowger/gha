@@ -1,5 +1,5 @@
 name: Run OpenCode PR Review
-run-name: "OpenCode review: PR #${{ inputs.pr_number }}"
+run-name: 'OpenCode review: PR #${{ inputs.pr_number }}'
 
 on:
   workflow_dispatch:

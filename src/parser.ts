@@ -14,8 +14,7 @@ export function parseGitHubUrls(text: string): GitHubProject[] {
   const projects: GitHubProject[] = [];
 
   // Match github.com URLs — capture owner and repo
-  const urlRegex =
-    /(?:https?:\/\/)?github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)/g;
+  const urlRegex = /(?:https?:\/\/)?github\.com\/([a-zA-Z0-9_.-]+)\/([a-zA-Z0-9_.-]+)/g;
 
   let match: RegExpExecArray | null;
   while ((match = urlRegex.exec(text)) !== null) {
@@ -26,7 +25,28 @@ export function parseGitHubUrls(text: string): GitHubProject[] {
     repo = repo.split(/[?#\s,;\])}>]/)[0];
 
     // Skip if owner looks like a page, not a repo URL
-    if (['features', 'pricing', 'security', 'topics', 'trending', 'explore', 'marketplace', 'sponsors', 'orgs', 'users', 'settings', 'notifications', 'new', 'login', 'signup', 'join', 'about', 'blog'].includes(owner.toLowerCase())) {
+    if (
+      [
+        'features',
+        'pricing',
+        'security',
+        'topics',
+        'trending',
+        'explore',
+        'marketplace',
+        'sponsors',
+        'orgs',
+        'users',
+        'settings',
+        'notifications',
+        'new',
+        'login',
+        'signup',
+        'join',
+        'about',
+        'blog',
+      ].includes(owner.toLowerCase())
+    ) {
       continue;
     }
 
@@ -37,10 +57,7 @@ export function parseGitHubUrls(text: string): GitHubProject[] {
     // Try to find the label from the line containing this URL
     const lineIdx = text.lastIndexOf('\n', match.index);
     const lineEnd = text.indexOf('\n', match.index);
-    const line = text.slice(
-      lineIdx === -1 ? 0 : lineIdx,
-      lineEnd === -1 ? text.length : lineEnd,
-    ).trim();
+    const line = text.slice(lineIdx === -1 ? 0 : lineIdx, lineEnd === -1 ? text.length : lineEnd).trim();
 
     projects.push({
       owner,

@@ -1,5 +1,5 @@
 name: OpenCode PR Review
-run-name: "Queue OpenCode review: PR #${{ github.event.pull_request.number }}"
+run-name: 'Queue OpenCode review: PR #${{ github.event.pull_request.number }}'
 
 on:
   pull_request_target:

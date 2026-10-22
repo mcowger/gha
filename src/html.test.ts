@@ -48,8 +48,18 @@ describe('generateRepoFeedHtml', () => {
     const html = generateRepoFeedHtml([
       makeRepo({
         mentions: [
-          { videoId: 'vid1', videoTitle: 'First', videoUrl: 'https://youtu.be/vid1', mentionedAt: '2026-01-01T00:00:00.000Z' },
-          { videoId: 'vid2', videoTitle: 'Second', videoUrl: 'https://youtu.be/vid2', mentionedAt: '2026-01-02T00:00:00.000Z' },
+          {
+            videoId: 'vid1',
+            videoTitle: 'First',
+            videoUrl: 'https://youtu.be/vid1',
+            mentionedAt: '2026-01-01T00:00:00.000Z',
+          },
+          {
+            videoId: 'vid2',
+            videoTitle: 'Second',
+            videoUrl: 'https://youtu.be/vid2',
+            mentionedAt: '2026-01-02T00:00:00.000Z',
+          },
         ],
       }),
     ]);

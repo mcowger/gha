@@ -23,10 +23,7 @@ export function isReviewed(state: StateFile, videoId: string): boolean {
   return state.videos.some((v) => v.videoId === videoId);
 }
 
-export function markReviewed(
-  state: StateFile,
-  video: ReviewedVideo,
-): StateFile {
+export function markReviewed(state: StateFile, video: ReviewedVideo): StateFile {
   return {
     videos: [...state.videos, video],
   };

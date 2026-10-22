@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { loadState, saveState, isReviewed, reconcileStateWithRepos } from './state.js';
 import { loadRepoState, saveRepoState, upsertRepo, findRepo } from './repos.js';
 import { enqueueNotifications, flushPendingNotifications } from './notifier.js';
-import { getChannelVideos, getPlaylistVideos, getVideoDescription, getVideoUploadDate, getPinnedComment } from './youtube.js';
+import {
+  getChannelVideos,
+  getPlaylistVideos,
+  getVideoDescription,
+  getVideoUploadDate,
+  getPinnedComment,
+} from './youtube.js';
 import { parseGitHubUrls, parseGitHubUrlsFromComment } from './parser.js';
 import { fetchProjectDetails } from './github.js';
 import { summarizeReadme } from './llm.js';
@@ -20,7 +26,7 @@ const REPO_STATE_FILE = process.env.REPO_STATE_FILE || join(OUTPUT_DIR, 'repos.j
 const VIDEO_CONCURRENCY = parseInt(process.env.VIDEO_CONCURRENCY || '3', 10);
 const PROJECT_CONCURRENCY = parseInt(process.env.PROJECT_CONCURRENCY || '5', 10);
 const LLM_CONCURRENCY = parseInt(process.env.LLM_CONCURRENCY || '3', 10);
-const CRON_SCHEDULE = process.env.CRON_SCHEDULE || '';  // e.g. "0 */6 * * *"
+const CRON_SCHEDULE = process.env.CRON_SCHEDULE || ''; // e.g. "0 */6 * * *"
 
 /**
  * Parse CLI args into a command word and a --port option. The command may
@@ -56,7 +62,9 @@ const REQUIRED_ENV_VARS = ['LLM_API_KEY', 'YOUTUBE_API_KEY'];
 function validateEnv(): void {
   const missing = REQUIRED_ENV_VARS.filter((k) => !process.env[k]);
   if (missing.length > 0) {
-    throw new Error(`Missing required environment variables: ${missing.join(', ')}. Check .env.example for required configuration.`);
+    throw new Error(
+      `Missing required environment variables: ${missing.join(', ')}. Check .env.example for required configuration.`,
+    );
   }
 }
 
@@ -100,7 +108,13 @@ async function processProject(p: GitHubProject): Promise<GitHubProject> {
 }
 
 async function processVideoWithDescription(
-  video: { id: string; title: string; publishedText?: string; uploadDate?: string | null; thumbnails: { url: string }[] },
+  video: {
+    id: string;
+    title: string;
+    publishedText?: string;
+    uploadDate?: string | null;
+    thumbnails: { url: string }[];
+  },
   description: string,
   state: { videos: ReviewedVideo[] },
   repoState: ReturnType<typeof loadRepoState>,
@@ -130,9 +144,7 @@ async function processVideoWithDescription(
     };
   }
 
-  const enrichedProjects = await Promise.all(
-    projects.map((p) => projectLimit(() => processProject(p))),
-  );
+  const enrichedProjects = await Promise.all(projects.map((p) => projectLimit(() => processProject(p))));
 
   const mentionedAt = video.uploadDate || video.publishedText || new Date().toISOString();
   const videoUrl = `https://www.youtube.com/watch?v=${video.id}`;
@@ -191,7 +203,9 @@ async function fetchReports(): Promise<void> {
         videos = await getPlaylistVideos(source.id, maxVideos);
       }
       for (const v of videos) taggedVideos.push({ video: v, source });
-      console.log(`  ${source.type === 'channel' ? '📺' : '📋'} ${source.label} (${source.type}): ${videos.length} videos fetched`);
+      console.log(
+        `  ${source.type === 'channel' ? '📺' : '📋'} ${source.label} (${source.type}): ${videos.length} videos fetched`,
+      );
     } catch (err) {
       console.error(`❌ Failed to fetch ${source.label}: ${err instanceof Error ? err.message : err}`);
     }
@@ -333,8 +347,12 @@ async function daemon(): Promise<void> {
     process.exit(0);
   };
 
-  process.on('SIGTERM', () => { void cleanup(); });
-  process.on('SIGINT', () => { void cleanup(); });
+  process.on('SIGTERM', () => {
+    void cleanup();
+  });
+  process.on('SIGINT', () => {
+    void cleanup();
+  });
 
   // Run immediately on startup
   try {
@@ -349,17 +367,17 @@ async function daemon(): Promise<void> {
   if (next) console.log(`\n⏰ Next run at ${next.toISOString()}\n`);
 
   cronJob = Bun.cron(CRON_SCHEDULE, async () => {
-      if (!running) return;
-      if (isRunning) {
-        console.log('⏭  Skipping scheduled run — a refresh is already in progress');
-        return;
-      }
-      try {
-        await runOnceTracked();
-      } catch (err) {
-        console.error(`Run failed: ${err instanceof Error ? err.message : err}`);
-      }
-    });
+    if (!running) return;
+    if (isRunning) {
+      console.log('⏭  Skipping scheduled run — a refresh is already in progress');
+      return;
+    }
+    try {
+      await runOnceTracked();
+    } catch (err) {
+      console.error(`Run failed: ${err instanceof Error ? err.message : err}`);
+    }
+  });
 }
 
 // ── CLI ─────────────────────────────────────────────────────

@@ -13,7 +13,9 @@ function getOctokit(): Octokit {
     const token = process.env.GH_TOKEN;
     _authed = !!token;
     if (!token) {
-      console.warn('⚠️  No GH_TOKEN set. Unauthenticated API limit is 60 requests/hour — likely insufficient for a full run.');
+      console.warn(
+        '⚠️  No GH_TOKEN set. Unauthenticated API limit is 60 requests/hour — likely insufficient for a full run.',
+      );
     }
     _octokit = new Octokit(token ? { auth: token } : {});
   }
@@ -59,7 +61,9 @@ async function withRetry<T>(fn: () => Promise<T>, retries: number = 3): Promise<
               const jitter = Math.random() * 1000;
               waitMs = base + jitter;
             }
-            console.warn(`    ⏳ Rate limited (403 rate limit), retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1}/${retries})`);
+            console.warn(
+              `    ⏳ Rate limited (403 rate limit), retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1}/${retries})`,
+            );
             await sleep(waitMs);
             continue;
           }
@@ -79,7 +83,9 @@ async function withRetry<T>(fn: () => Promise<T>, retries: number = 3): Promise<
           const jitter = Math.random() * 1000;
           waitMs = base + jitter;
         }
-        console.warn(`    ⏳ Rate limited (429), retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1}/${retries})`);
+        console.warn(
+          `    ⏳ Rate limited (429), retrying in ${Math.round(waitMs / 1000)}s (attempt ${attempt + 1}/${retries})`,
+        );
         await sleep(waitMs);
         continue;
       }
@@ -97,15 +103,10 @@ async function withRetry<T>(fn: () => Promise<T>, retries: number = 3): Promise<
  * Uses the GitHub API's built-in getReadme() which automatically
  * resolves the default README file regardless of casing.
  */
-export async function fetchReadme(
-  owner: string,
-  repo: string,
-): Promise<string | null> {
+export async function fetchReadme(owner: string, repo: string): Promise<string | null> {
   const octokit = getOctokit();
   try {
-    const { data } = await withRetry(() =>
-      octokit.rest.repos.getReadme({ owner, repo }),
-    );
+    const { data } = await withRetry(() => octokit.rest.repos.getReadme({ owner, repo }));
     return Buffer.from(data.content, 'base64').toString('utf-8');
   } catch (err: any) {
     const status = err?.status;
@@ -131,9 +132,7 @@ export async function fetchRepoInfo(
 ): Promise<Pick<GitHubProject, 'description' | 'stars' | 'language'>> {
   const octokit = getOctokit();
   try {
-    const { data } = await withRetry(() =>
-      octokit.rest.repos.get({ owner, repo }),
-    );
+    const { data } = await withRetry(() => octokit.rest.repos.get({ owner, repo }));
     return {
       description: data.description,
       stars: data.stargazers_count,
@@ -236,9 +235,7 @@ export async function addRepoToList(owner: string, repo: string, listId: string)
  * Fetch both README and repo metadata concurrently (within the GitHub rate limiter).
  * If repo info returns a 403 (rate limit hit), skips the README call too.
  */
-export async function fetchProjectDetails(
-  project: GitHubProject,
-): Promise<GitHubProject> {
+export async function fetchProjectDetails(project: GitHubProject): Promise<GitHubProject> {
   // Fetch repo info first (through the concurrency limiter)
   const repoInfo = await githubLimit(() => fetchRepoInfo(project.owner, project.repo));
 

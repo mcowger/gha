@@ -47,7 +47,7 @@ async function runCommand(command: Command): Promise<void> {
   console.log(`\n==> ${command.label}`);
   console.log(`$ ${formatCommand(command.cmd)}`);
 
-  let proc: import("bun").Subprocess<"inherit", "inherit", "inherit">;
+  let proc: import('bun').Subprocess<'inherit', 'inherit', 'inherit'>;
   try {
     proc = Bun.spawn([...command.cmd], {
       stdin: 'inherit',

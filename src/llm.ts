@@ -65,11 +65,7 @@ function getModel(): { models: ReturnType<typeof createModels>; model: Model<'op
 /**
  * Summarize a GitHub project's README using an LLM.
  */
-export async function summarizeReadme(
-  readme: string,
-  owner: string,
-  repo: string,
-): Promise<string | null> {
+export async function summarizeReadme(readme: string, owner: string, repo: string): Promise<string | null> {
   try {
     const { models, model } = getModel();
 
@@ -80,17 +76,13 @@ export async function summarizeReadme(
 
     const response = await models.complete(model, {
       systemPrompt: SYSTEM_PROMPT,
-      messages: [
-        { role: 'user', content: `Project: ${owner}/${repo}\n\n${truncated}`, timestamp: Date.now() },
-      ],
+      messages: [{ role: 'user', content: `Project: ${owner}/${repo}\n\n${truncated}`, timestamp: Date.now() }],
     });
 
     const text = response.content.find((b) => b.type === 'text')?.text;
     return text || null;
   } catch (err) {
-    console.warn(
-      `  LLM summarization failed for ${owner}/${repo}: ${err instanceof Error ? err.message : err}`,
-    );
+    console.warn(`  LLM summarization failed for ${owner}/${repo}: ${err instanceof Error ? err.message : err}`);
     return null;
   }
 }

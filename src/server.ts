@@ -12,13 +12,13 @@ function jsonResponse(body: unknown, status: number = 200): Response {
 }
 
 async function readRepoBody(req: Request): Promise<{ owner: string; repo: string } | null> {
-  const body = await req.json().catch(() => null) as { owner?: string; repo?: string } | null;
+  const body = (await req.json().catch(() => null)) as { owner?: string; repo?: string } | null;
   if (!body?.owner || !body?.repo) return null;
   return { owner: body.owner, repo: body.repo };
 }
 
 async function readListBody(req: Request): Promise<{ owner: string; repo: string; listId: string } | null> {
-  const body = await req.json().catch(() => null) as { owner?: string; repo?: string; listId?: string } | null;
+  const body = (await req.json().catch(() => null)) as { owner?: string; repo?: string; listId?: string } | null;
   if (!body?.owner || !body?.repo || !body?.listId) return null;
   return { owner: body.owner, repo: body.repo, listId: body.listId };
 }
@@ -42,12 +42,7 @@ export type RefreshTrigger = () => 'started' | 'already_running';
  * `outputDir` is served as a static file. If `onRefresh` is provided,
  * POST /api/refresh triggers it.
  */
-export function startServer(
-  outputDir: string,
-  port: number,
-  repoStateFile: string,
-  onRefresh?: RefreshTrigger,
-): void {
+export function startServer(outputDir: string, port: number, repoStateFile: string, onRefresh?: RefreshTrigger): void {
   Bun.serve({
     port,
     routes: {

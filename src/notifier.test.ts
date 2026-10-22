@@ -1,10 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
-import {
-  _resetForTesting,
-  enqueueNotifications,
-  flushPendingNotifications,
-  getPendingCount,
-} from './notifier.js';
+import { _resetForTesting, enqueueNotifications, flushPendingNotifications, getPendingCount } from './notifier.js';
 import type { RepoEntry } from './types.js';
 
 describe('notifier', () => {
@@ -87,7 +82,9 @@ describe('notifier', () => {
     await flushPendingNotifications();
 
     expect(fetchCalls).toHaveLength(1);
-    expect(JSON.parse(fetchCalls[0].options?.body as string).content).toBe('📋 **20 new repos to review** — https://gha.home.cowger.us');
+    expect(JSON.parse(fetchCalls[0].options?.body as string).content).toBe(
+      '📋 **20 new repos to review** — https://gha.home.cowger.us',
+    );
   });
 
   test('sends one ntfy summary that opens the feed URL', async () => {
@@ -103,9 +100,9 @@ describe('notifier', () => {
     expect(call.url).toBe('https://ntfy.example.com/test-topic');
     expect(call.options?.method).toBe('POST');
     expect(call.options?.headers).toEqual({
-      'Title': '2 new repos to review',
-      'Tags': 'rocket,bell',
-      'Click': 'https://gha.home.cowger.us',
+      Title: '2 new repos to review',
+      Tags: 'rocket,bell',
+      Click: 'https://gha.home.cowger.us',
     });
     expect(call.options?.body).toBe('2 new repos to review. Review them at https://gha.home.cowger.us');
     expect(() => new Headers(call.options?.headers)).not.toThrow();
@@ -132,7 +129,9 @@ describe('notifier', () => {
 
     expect(getPendingCount()).toBe(2);
     await flushPendingNotifications();
-    expect(JSON.parse(fetchCalls[0].options?.body as string).content).toBe('📋 **2 new repos to review** — https://gha.home.cowger.us');
+    expect(JSON.parse(fetchCalls[0].options?.body as string).content).toBe(
+      '📋 **2 new repos to review** — https://gha.home.cowger.us',
+    );
   });
 
   test('resets the timer on each enqueue (pure debounce)', async () => {
@@ -149,7 +148,9 @@ describe('notifier', () => {
 
     await Bun.sleep(20);
     expect(fetchCalls).toHaveLength(1);
-    expect(JSON.parse(fetchCalls[0].options?.body as string).content).toBe('📋 **2 new repos to review** — https://gha.home.cowger.us');
+    expect(JSON.parse(fetchCalls[0].options?.body as string).content).toBe(
+      '📋 **2 new repos to review** — https://gha.home.cowger.us',
+    );
   });
 
   test('handles a failed channel without rejecting the flush', async () => {

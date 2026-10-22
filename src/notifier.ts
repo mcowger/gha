@@ -107,10 +107,7 @@ export function flushPendingNotifications(): Promise<void> {
   flushing = true;
   const toSend = pending;
   pending = [];
-  activeFlush = Promise.allSettled([
-    sendDiscordBatch(toSend),
-    sendNtfyBatch(toSend),
-  ])
+  activeFlush = Promise.allSettled([sendDiscordBatch(toSend), sendNtfyBatch(toSend)])
     .then(() => undefined)
     .finally(() => {
       flushing = false;
@@ -169,8 +166,8 @@ async function sendNtfyBatch(repos: RepoEntry[]): Promise<void> {
   const body = `${headline(repos.length)}. Review them at ${feedUrl}`;
 
   const headers: Record<string, string> = {
-    'Title': title,
-    'Tags': 'rocket,bell',
+    Title: title,
+    Tags: 'rocket,bell',
   };
   headers['Click'] = feedUrl;
 

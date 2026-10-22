@@ -1,10 +1,10 @@
-FROM --platform=$BUILDPLATFORM oven/bun:1.4.0 AS build
+FROM --platform=$BUILDPLATFORM oven/bun:1.4.4 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 
-FROM --platform=$TARGETPLATFORM oven/bun:1.4.0
+FROM --platform=$TARGETPLATFORM oven/bun:1.4.4
 WORKDIR /app
 COPY --from=build /app /app
 

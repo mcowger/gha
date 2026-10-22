@@ -72,36 +72,39 @@ export function generateRepoFeedHtml(
   lists: GitHubList[] = [],
 ): string {
   const listOptions = lists.map((l) => `<option value="${escapeAttr(l.id)}">${escapeHtml(l.name)}</option>`).join('');
-  const cards = repos.map((r) => {
-    const latestMention = r.mentions[r.mentions.length - 1];
-    const icon = latestMention?.source ? SOURCE_ICONS[latestMention.source.type] || '' : '';
-    const lang = r.language
-      ? `<span class="lang" style="background:${LANG_COLORS[r.language] || '#8b949e'}">${escapeHtml(r.language)}</span>`
-      : '';
-    const stars = r.stars != null ? `<span class="stars">★ ${formatStars(r.stars)}</span>` : '';
-    const summaryText = r.summary || r.description || '';
-    const videoLink = latestMention
-      ? `<a class="video-link" href="${escapeAttr(latestMention.videoUrl)}" target="_blank" rel="noopener">▶ ${escapeHtml(latestMention.videoTitle)}</a>`
-      : '';
-    const extraMentions = r.mentions.length - 1;
-    const mentionCount = extraMentions > 0
-      ? `<span class="mention-count">+${extraMentions} more video${extraMentions > 1 ? 's' : ''}</span>`
-      : '';
+  const cards = repos
+    .map((r) => {
+      const latestMention = r.mentions[r.mentions.length - 1];
+      const icon = latestMention?.source ? SOURCE_ICONS[latestMention.source.type] || '' : '';
+      const lang = r.language
+        ? `<span class="lang" style="background:${LANG_COLORS[r.language] || '#8b949e'}">${escapeHtml(r.language)}</span>`
+        : '';
+      const stars = r.stars != null ? `<span class="stars">★ ${formatStars(r.stars)}</span>` : '';
+      const summaryText = r.summary || r.description || '';
+      const videoLink = latestMention
+        ? `<a class="video-link" href="${escapeAttr(latestMention.videoUrl)}" target="_blank" rel="noopener">▶ ${escapeHtml(latestMention.videoTitle)}</a>`
+        : '';
+      const extraMentions = r.mentions.length - 1;
+      const mentionCount =
+        extraMentions > 0
+          ? `<span class="mention-count">+${extraMentions} more video${extraMentions > 1 ? 's' : ''}</span>`
+          : '';
 
-    const ownerAttr = escapeAttr(r.owner);
-    const repoAttr = escapeAttr(r.repo);
-    const viewedControl = r.viewed
-      ? `<span class="viewed-badge">✓ Viewed</span>`
-      : `<button class="viewed-btn" data-owner="${ownerAttr}" data-repo="${repoAttr}" type="button" title="Mark as viewed">✓ Mark viewed</button>`;
-    const starControl = r.starred
-      ? `<span class="starred-badge">★ Starred</span>`
-      : `<button class="star-btn" data-owner="${ownerAttr}" data-repo="${repoAttr}" type="button" title="Star this repo on GitHub">☆ Star</button>`;
-    const listControl = lists.length > 0
-      ? `<select class="list-select" data-owner="${ownerAttr}" data-repo="${repoAttr}" title="Add to a GitHub List">${listOptions}</select>` +
-        `<button class="list-add-btn" data-owner="${ownerAttr}" data-repo="${repoAttr}" type="button">+ Add to list</button>`
-      : '';
+      const ownerAttr = escapeAttr(r.owner);
+      const repoAttr = escapeAttr(r.repo);
+      const viewedControl = r.viewed
+        ? `<span class="viewed-badge">✓ Viewed</span>`
+        : `<button class="viewed-btn" data-owner="${ownerAttr}" data-repo="${repoAttr}" type="button" title="Mark as viewed">✓ Mark viewed</button>`;
+      const starControl = r.starred
+        ? `<span class="starred-badge">★ Starred</span>`
+        : `<button class="star-btn" data-owner="${ownerAttr}" data-repo="${repoAttr}" type="button" title="Star this repo on GitHub">☆ Star</button>`;
+      const listControl =
+        lists.length > 0
+          ? `<select class="list-select" data-owner="${ownerAttr}" data-repo="${repoAttr}" title="Add to a GitHub List">${listOptions}</select>` +
+            `<button class="list-add-btn" data-owner="${ownerAttr}" data-repo="${repoAttr}" type="button">+ Add to list</button>`
+          : '';
 
-    return `
+      return `
     <div class="repo-card">
       <div class="repo-top">
         ${icon ? `<span class="source-icon" title="${escapeAttr(latestMention!.source!.label)}">${icon}</span>` : ''}
@@ -116,7 +119,8 @@ export function generateRepoFeedHtml(
       </div>
       <div class="repo-actions">${viewedControl}${starControl}${listControl}</div>
     </div>`;
-  }).join('\n');
+    })
+    .join('\n');
 
   return `<!DOCTYPE html>
 <html lang="en">

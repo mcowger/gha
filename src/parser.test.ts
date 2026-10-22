@@ -18,10 +18,7 @@ describe('parseGitHubUrls', () => {
       '00:40 - Dawarich https://github.com/Freika/dawarich',
     ].join('\n');
     const projects = parseGitHubUrls(desc);
-    expect(projects.map((p) => `${p.owner}/${p.repo}`)).toEqual([
-      'cloudflare/agentic-inbox',
-      'Freika/dawarich',
-    ]);
+    expect(projects.map((p) => `${p.owner}/${p.repo}`)).toEqual(['cloudflare/agentic-inbox', 'Freika/dawarich']);
   });
 
   test('works without a protocol prefix', () => {

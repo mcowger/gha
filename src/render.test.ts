@@ -60,10 +60,7 @@ describe('renderRepoFeed', () => {
 
   test('excludes repos marked viewed', () => {
     const state: RepoStateFile = {
-      repos: [
-        makeRepo({ owner: 'a', repo: 'unviewed' }),
-        makeRepo({ owner: 'b', repo: 'seen', viewed: true }),
-      ],
+      repos: [makeRepo({ owner: 'a', repo: 'unviewed' }), makeRepo({ owner: 'b', repo: 'seen', viewed: true })],
     };
 
     const indexPath = renderRepoFeed(outputDir, state);

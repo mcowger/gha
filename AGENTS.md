@@ -17,6 +17,10 @@ bun run start --port 3000   # override PORT for this run
 
 bun run dev --port 8080         # like 'start', but restarts on source changes (bun --watch)
 bun run dev serve --port 8080   # e.g. iterate on server.ts/html.ts without needing API keys
+
+bun run check          # type-check with Bun's built-in checker
+bun run format         # format with Bun's built-in formatter
+bun run format:check   # verify formatting without writing
 ```
 
 Or via Docker:
@@ -99,6 +103,7 @@ State is saved after **each video**, not at the end of the run. This prevents lo
 ### Concurrency Control
 
 Three `p-limit` instances control parallelism:
+
 - **`VIDEO_CONCURRENCY`** (env, default 3) — max videos processed simultaneously
 - **`PROJECT_CONCURRENCY`** (env, default 5) — max projects processed simultaneously (GitHub fetch + LLM summarize)
 - **`LLM_CONCURRENCY`** (env, default 3) — max LLM summarization calls in flight
@@ -125,6 +130,8 @@ No GitHub Actions deploy step is needed anymore — the app serves its own repor
 ## Testing
 
 `bun test` (Bun's built-in test runner, no extra dependency). Test files are colocated as `src/*.test.ts`:
+
+Formatting uses `bun fmt` (configured in `bunfig.toml`), and type checking uses `bun check`. There is no Biome, Prettier, Node.js, or `tsc` dependency — everything runs on Bun.
 
 - `parser.test.ts`, `state.test.ts`, `repos.test.ts`, `render.test.ts`, `html.test.ts` — unit tests, no network, always run.
 - `youtube.test.ts`, `github.test.ts`, `llm.test.ts` — hit the real external APIs. Each is wrapped in `describe.skipIf(!liveEnabled)`, where `liveEnabled = process.env.RUN_LIVE_TESTS === '1' && process.env.X` (the credential it needs: `YOUTUBE_API_KEY`, `GH_TOKEN`, `LLM_API_KEY`). Bun loads `.env` automatically. These suites never run under plain `bun test`, even with valid credentials in `.env` — run `bun run test:live` to opt in explicitly, which still individually skips a suite if its credential is absent. Each live-API file also has one always-on test asserting the correct no-credential failure mode (throws for YouTube, resolves `null` for the LLM).

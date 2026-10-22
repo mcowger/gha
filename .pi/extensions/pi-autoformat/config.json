@@ -1,15 +1,15 @@
 {
   "$schema": "https://raw.githubusercontent.com/gotgenes/pi-autoformat/main/schemas/pi-autoformat.schema.json",
   "formatters": {
-    "biome": {
-      "command": ["bunx", "biome", "format", "--write"]
+    "bun": {
+      "command": ["bun", "fmt"]
     }
   },
   "chains": {
-    ".ts": ["biome"],
-    ".tsx": ["biome"],
-    ".js": ["biome"],
-    ".jsx": ["biome"],
-    ".json": ["biome"]
+    ".ts": ["bun"],
+    ".tsx": ["bun"],
+    ".js": ["bun"],
+    ".jsx": ["bun"],
+    ".json": ["bun"]
   }
 }

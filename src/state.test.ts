@@ -98,16 +98,40 @@ describe('reconcileStateWithRepos', () => {
     const repoState: RepoStateFile = {
       repos: [
         {
-          owner: 'a', repo: 'first', url: 'https://github.com/a/first',
-          description: null, stars: null, language: null, summary: null,
+          owner: 'a',
+          repo: 'first',
+          url: 'https://github.com/a/first',
+          description: null,
+          stars: null,
+          language: null,
+          summary: null,
           firstDiscoveredAt: '2026-01-01T00:00:00.000Z',
-          mentions: [{ videoId: 'vid1', videoTitle: 'Video', videoUrl: 'https://youtu.be/vid1', mentionedAt: '2026-01-01T00:00:00.000Z' }],
+          mentions: [
+            {
+              videoId: 'vid1',
+              videoTitle: 'Video',
+              videoUrl: 'https://youtu.be/vid1',
+              mentionedAt: '2026-01-01T00:00:00.000Z',
+            },
+          ],
         },
         {
-          owner: 'b', repo: 'second', url: 'https://github.com/b/second',
-          description: null, stars: null, language: null, summary: null,
+          owner: 'b',
+          repo: 'second',
+          url: 'https://github.com/b/second',
+          description: null,
+          stars: null,
+          language: null,
+          summary: null,
           firstDiscoveredAt: '2026-01-01T00:00:00.000Z',
-          mentions: [{ videoId: 'vid1', videoTitle: 'Video', videoUrl: 'https://youtu.be/vid1', mentionedAt: '2026-01-01T00:00:00.000Z' }],
+          mentions: [
+            {
+              videoId: 'vid1',
+              videoTitle: 'Video',
+              videoUrl: 'https://youtu.be/vid1',
+              mentionedAt: '2026-01-01T00:00:00.000Z',
+            },
+          ],
         },
       ],
     };
