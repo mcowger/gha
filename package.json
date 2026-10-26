@@ -18,7 +18,8 @@
   "dependencies": {
     "@earendil-works/pi-ai": "^0.84.4",
     "@octokit/rest": "^22.0.1",
-    "p-limit": "^7.3.1"
+    "p-limit": "^7.3.1",
+    "pushover-sdk": "^0.4.1"
   },
   "devDependencies": {
     "bun-types": "1.4.4"

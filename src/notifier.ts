@@ -1,3 +1,4 @@
+import { Pushover } from 'pushover-sdk';
 import type { RepoEntry } from './types.js';
 
 /**
@@ -107,7 +108,7 @@ export function flushPendingNotifications(): Promise<void> {
   flushing = true;
   const toSend = pending;
   pending = [];
-  activeFlush = Promise.allSettled([sendDiscordBatch(toSend), sendNtfyBatch(toSend)])
+  activeFlush = Promise.allSettled([sendDiscordBatch(toSend), sendNtfyBatch(toSend), sendPushoverBatch(toSend)])
     .then(() => undefined)
     .finally(() => {
       flushing = false;
@@ -182,5 +183,24 @@ async function sendNtfyBatch(repos: RepoEntry[]): Promise<void> {
     }
   } catch (err) {
     console.error(`ntfy publish request failed: ${err instanceof Error ? err.message : err}`);
+  }
+}
+
+/** Send one Pushover notification for the entire batch. */
+async function sendPushoverBatch(repos: RepoEntry[]): Promise<void> {
+  const token = process.env.PUSHOVER_APP_TOKEN;
+  const user = process.env.PUSHOVER_USER_KEY;
+  if (!token || !user) return;
+
+  try {
+    const pushover = new Pushover({ token, user });
+    await pushover.sendMessage({
+      message: headline(repos.length),
+      url: getPublicFeedUrl(),
+      urlTitle: 'Open repo feed',
+    });
+  } catch (err) {
+    // SDK errors can include API response bodies, so don't log their contents.
+    console.error(`Pushover notification failed: ${err instanceof Error ? err.name : 'unknown error'}`);
   }
 }

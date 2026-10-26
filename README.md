@@ -61,6 +61,8 @@ All configuration is via environment variables (set in `.env` or exported). YouT
 | `DISCORD_WEBHOOK_URL`      | No          | —                            | Discord webhook to receive new-repo notifications                                                           |
 | `NTFY_TOPIC`               | No          | —                            | ntfy topic to receive new-repo notifications                                                                |
 | `NTFY_URL`                 | No          | `https://ntfy.sh`            | Base URL for ntfy (supports self-hosted instances)                                                          |
+| `PUSHOVER_APP_TOKEN`       | No          | —                            | Pushover application API token                                                                              |
+| `PUSHOVER_USER_KEY`        | No          | —                            | Pushover user or group key                                                                                  |
 | `NOTIFICATION_DEBOUNCE_MS` | No          | `600000`                     | Wait time in milliseconds after the last newly discovered repo before sending one notification (10 minutes) |
 | `PUBLIC_FEED_URL`          | No          | `https://gha.home.cowger.us` | Public feed URL included in notifications                                                                   |
 
@@ -113,7 +115,9 @@ The index page is rendered dynamically on every request (not a static file), so 
 
 ### Notifications
 
-Configure `DISCORD_WEBHOOK_URL`, `NTFY_TOPIC`, or both to receive one summary notification per batch of newly discovered repos. Notifications use a **pure debounce**: each newly discovered repo resets the `NOTIFICATION_DEBOUNCE_MS` timer, and after no new repos arrive for the configured window (10 minutes by default), each enabled channel receives one message such as "20 new repos to review". Set `PUBLIC_FEED_URL=https://gha.home.cowger.us` so the notification links directly to the feed. Pending notifications are held in memory and are flushed immediately on a graceful daemon shutdown.
+Configure `DISCORD_WEBHOOK_URL`, `NTFY_TOPIC`, or both `PUSHOVER_APP_TOKEN` and `PUSHOVER_USER_KEY` to receive one summary notification per batch of newly discovered repos. You can enable any combination of channels. Create a Pushover application to get its API token and use your user or group key as the recipient. Notifications use a **pure debounce**: each newly discovered repo resets the `NOTIFICATION_DEBOUNCE_MS` timer, and after no new repos arrive for the configured window (10 minutes by default), each enabled channel receives one message such as "20 new repos to review". Set `PUBLIC_FEED_URL=https://gha.home.cowger.us` so the notification links directly to the feed. Pending notifications are held in memory and are flushed immediately on a graceful daemon shutdown.
+
+The opt-in live tests send a real Pushover notification when both Pushover credentials are configured.
 
 ## Project Structure
 
